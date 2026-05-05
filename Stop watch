@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .display {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            min-width: 300px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        .controls {
+            display: flex;
+            gap: 1rem;
+        }
+        button {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        #startPause {
+            background: #4CAF50;
+            color: white;
+        }
+        #startPause:hover { background: #45a049; transform: scale(1.05); }
+        #startPause.paused { background: #f44336; }
+        #startPause.paused:hover { background: #da190b; }
+        #reset {
+            background: #2196F3;
+            color: white;
+        }
+        #reset:hover { background: #0b7dda; transform: scale(1.05); }
+    </style>
+</head>
+<body>
+    <div class="display" id="display">00:00:000</div>
+    <div class="controls">
+        <button id="startPause">Start</button>
+        <button id="reset">Reset</button>
+    </div>
+
+    <script>
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timerInterval = null;
+        let isRunning = false;
+
+        const display = document.getElementById('display');
+        const startPauseBtn = document.getElementById('startPause');
+        const resetBtn = document.getElementById('reset');
+
+        function updateDisplay() {
+            const currentTime = performance.now();
+            const time = elapsedTime + (isRunning ? currentTime - startTime : 0);
+            const milliseconds = Math.floor(time % 1000);
+            const seconds = Math.floor((time / 1000) % 60);
+            const minutes = Math.floor((time / (1000 * 60)) % 60);
+            display.textContent = 
+                minutes.toString().padStart(2, '0') + ':' +
+                seconds.toString().padStart(2, '0') + ':' +
+                milliseconds.toString().padStart(3, '0');
+        }
+
+        function startPause() {
+            if (isRunning) {
+                // Pause
+                elapsedTime += performance.now() - startTime;
+                isRunning = false;
+                clearInterval(timerInterval);
+                startPauseBtn.textContent = 'Start';
+                startPauseBtn.classList.remove('paused');
+            } else {
+                // Start or resume
+                startTime = performance.now();
+                isRunning = true;
+                timerInterval = setInterval(updateDisplay, 10);
+                startPauseBtn.textContent = 'Pause';
+                startPauseBtn.classList.add('paused');
+            }
+        }
+
+        function reset() {
+            isRunning = false;
+            elapsedTime = 0;
+            clearInterval(timerInterval);
+            updateDisplay();
+            startPauseBtn.textContent = 'Start';
+            startPauseBtn.classList.remove('paused');
+        }
+
+        startPauseBtn.addEventListener('click', startPause);
+        resetBtn.addEventListener('click', reset);
+
+        // Initial display
+        updateDisplay();
+    </script>
+</body>
+</html>
